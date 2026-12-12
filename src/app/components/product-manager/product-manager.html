@@ -1,0 +1,119 @@
+<div class="page">
+  <header class="hero">
+    <p class="hero-kicker">product studio</p>
+    <h1 class="hero-brand">Nina N1</h1>
+    <p class="hero-sub">მწვანე, სუფთა პროდუქტების კატალოგი — დაამატე, შეცვალე, მართე მარტივად.</p>
+  </header>
+
+  <section class="form-panel" [class.editing]="isEditMode">
+    <div class="panel-heading">
+      <h2>{{ isEditMode ? 'პროდუქტის რედაქტირება' : 'ახალი პროდუქტის დამატება' }}</h2>
+      <span class="panel-hint">{{ isEditMode ? 'შეცვალე და შეინახე' : 'შეავსე ველები და დაამატე' }}</span>
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form">
+      <mat-form-field appearance="outline">
+        <mat-label>დასახელება</mat-label>
+        <input matInput formControlName="name" placeholder="მაგ: მწვანე ჩანთა">
+        <mat-error *ngIf="productForm.get('name')?.hasError('required')">
+          დასახელება სავალდებულოა
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>აღწერა</mat-label>
+        <input matInput formControlName="description" placeholder="მოკლე აღწერა">
+        <mat-error *ngIf="productForm.get('description')?.hasError('required')">
+          აღწერა სავალდებულოა
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>ფასი</mat-label>
+        <input matInput type="number" formControlName="price" placeholder="0.00">
+        <mat-error *ngIf="productForm.get('price')?.hasError('required')">
+          ფასი სავალდებულოა
+        </mat-error>
+        <mat-error *ngIf="productForm.get('price')?.hasError('min')">
+          ფასი უნდა იყოს დადებითი რიცხვი
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>შექმნის თარიღი</mat-label>
+        <input matInput type="date" formControlName="createdAt">
+        <mat-error *ngIf="productForm.get('createdAt')?.hasError('required')">
+          თარიღი სავალდებულოა
+        </mat-error>
+      </mat-form-field>
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit" class="btn-primary" [disabled]="productForm.invalid">
+          {{ isEditMode ? 'განახლება' : 'დამატება' }}
+        </button>
+        <button mat-stroked-button type="button" class="btn-ghost" *ngIf="isEditMode" (click)="resetForm()">
+          გაუქმება
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <div class="car-feature">
+    <img src="audi-a4-white.webp" alt="White Audi A4" class="car-image" />
+  </div>
+
+  <section class="table-panel">
+    <div class="panel-heading">
+      <h2>პროდუქტების სია</h2>
+      <span class="panel-hint">{{ products.length }} ნივთი</span>
+    </div>
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="products">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>დასახელება</th>
+          <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>აღწერა</th>
+          <td mat-cell *matCellDef="let element">{{ element.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef>ფასი</th>
+          <td mat-cell *matCellDef="let element" class="price-cell">{{ element.price }} ₾</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>თარიღი</th>
+          <td mat-cell *matCellDef="let element">{{ element.createdAt | date:'yyyy-MM-dd' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>მოქმედებები</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="row-actions">
+              <button mat-stroked-button type="button" class="btn-edit" (click)="onEdit(element)">
+                რედაქტირება
+              </button>
+              <button mat-flat-button type="button" class="btn-delete" (click)="onDelete(element.id!)">
+                წაშლა
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <p class="empty-state" *ngIf="products.length === 0">ჯერ არაფერია აქ — დაამატე პირველი პროდუქტი.</p>
+    </div>
+  </section>
+</div>
